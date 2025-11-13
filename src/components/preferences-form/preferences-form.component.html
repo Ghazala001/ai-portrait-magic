@@ -1,0 +1,201 @@
+<div class="bg-gray-800/50 rounded-xl p-6 border border-gray-700">
+  <h2 class="text-2xl font-bold text-white mb-4">Your Preferences</h2>
+  <p class="text-gray-400 mb-6">Tell us what you're looking for to get personalized recommendations.</p>
+  
+  <div class="space-y-6">
+    <!-- Opportunity Type -->
+    <div>
+      <label class="block text-sm font-medium text-gray-300 mb-2">I'm looking for:</label>
+      <div class="flex flex-wrap gap-2">
+        <button
+          (click)="updateOpportunityType('both')"
+          [class.bg-purple-600]="isOpportunityTypeSelected('both')"
+          [class.bg-gray-700]="!isOpportunityTypeSelected('both')"
+          class="px-4 py-2 text-white rounded-lg hover:bg-purple-500 transition-colors"
+        >
+          Both Jobs & Scholarships
+        </button>
+        <button
+          (click)="updateOpportunityType('job')"
+          [class.bg-purple-600]="isOpportunityTypeSelected('job')"
+          [class.bg-gray-700]="!isOpportunityTypeSelected('job')"
+          class="px-4 py-2 text-white rounded-lg hover:bg-purple-500 transition-colors"
+        >
+          Jobs Only
+        </button>
+        <button
+          (click)="updateOpportunityType('scholarship')"
+          [class.bg-purple-600]="isOpportunityTypeSelected('scholarship')"
+          [class.bg-gray-700]="!isOpportunityTypeSelected('scholarship')"
+          class="px-4 py-2 text-white rounded-lg hover:bg-purple-500 transition-colors"
+        >
+          Scholarships Only
+        </button>
+      </div>
+    </div>
+
+    <!-- Job Preferences -->
+    @if (isOpportunityTypeSelected('job') || isOpportunityTypeSelected('both')) {
+      <div class="space-y-4 p-4 bg-gray-700/30 rounded-lg">
+        <h3 class="text-lg font-semibold text-white">Job Preferences</h3>
+        
+        <!-- Job Types -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Job Types:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (type of jobTypeOptions; track type) {
+              <button
+                (click)="updateJobTypes(type)"
+                [class.bg-purple-600]="preferences().jobTypes?.includes(type)"
+                [class.bg-gray-700]="!preferences().jobTypes?.includes(type)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ type }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Industries -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Industries:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (industry of industryOptions; track industry) {
+              <button
+                (click)="updateIndustries(industry)"
+                [class.bg-purple-600]="preferences().industries?.includes(industry)"
+                [class.bg-gray-700]="!preferences().industries?.includes(industry)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ industry }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Remote Preference -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Work Location:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (pref of ['any', 'remote', 'hybrid', 'onsite']; track pref) {
+              <button
+                (click)="updateRemotePreference(pref)"
+                [class.bg-purple-600]="preferences().remotePreference === pref"
+                [class.bg-gray-700]="preferences().remotePreference !== pref"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors capitalize"
+              >
+                {{ pref }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Locations -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Preferred Locations:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (location of locationOptions; track location) {
+              <button
+                (click)="updateLocations(location)"
+                [class.bg-purple-600]="preferences().locations?.includes(location)"
+                [class.bg-gray-700]="!preferences().locations?.includes(location)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ location }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Salary Range -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Min Salary ($):</label>
+            <input
+              type="number"
+              [value]="preferences().salaryMin || ''"
+              (input)="updateSalaryMin($any($event.target).value)"
+              placeholder="e.g., 60000"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-500"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Max Salary ($):</label>
+            <input
+              type="number"
+              [value]="preferences().salaryMax || ''"
+              (input)="updateSalaryMax($any($event.target).value)"
+              placeholder="e.g., 150000"
+              class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-white placeholder-gray-400 focus:ring-2 focus:ring-purple-500"
+            />
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Scholarship Preferences -->
+    @if (isOpportunityTypeSelected('scholarship') || isOpportunityTypeSelected('both')) {
+      <div class="space-y-4 p-4 bg-gray-700/30 rounded-lg">
+        <h3 class="text-lg font-semibold text-white">Scholarship Preferences</h3>
+        
+        <!-- Scholarship Types -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Scholarship Types:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (type of scholarshipTypeOptions; track type) {
+              <button
+                (click)="updateScholarshipTypes(type)"
+                [class.bg-purple-600]="preferences().scholarshipTypes?.includes(type)"
+                [class.bg-gray-700]="!preferences().scholarshipTypes?.includes(type)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ type }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Degree Level -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Degree Level:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (level of degreeLevelOptions; track level) {
+              <button
+                (click)="updateDegreeLevel(level)"
+                [class.bg-purple-600]="preferences().degreeLevel?.includes(level)"
+                [class.bg-gray-700]="!preferences().degreeLevel?.includes(level)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ level }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Field of Study -->
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-2">Field of Study:</label>
+          <div class="flex flex-wrap gap-2">
+            @for (field of fieldOfStudyOptions; track field) {
+              <button
+                (click)="updateFieldOfStudy(field)"
+                [class.bg-purple-600]="preferences().fieldOfStudy?.includes(field)"
+                [class.bg-gray-700]="!preferences().fieldOfStudy?.includes(field)"
+                class="px-3 py-1.5 text-sm text-white rounded-full hover:bg-purple-500 transition-colors"
+              >
+                {{ field }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <button
+      (click)="savePreferences()"
+      class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105"
+    >
+      Save Preferences
+    </button>
+  </div>
+</div>
